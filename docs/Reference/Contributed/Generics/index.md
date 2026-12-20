@@ -34,6 +34,12 @@ The [1.1.0.0 source](https://github.com/imojenisys/twin-generics/tree/dc5d6306bc
 
 Use **Maybe** when a value may be absent. Use **Result** when the caller also needs to know why an operation failed. Both are read-only classes. Supply the type arguments explicitly, including the type of the branch you are not returning.
 
+### Declare the receiving variable explicitly
+
+On BETA 1046 and 1063, type inference at the call site can silently produce incorrect values with an imported generic factory. In a consumer with no declaration of the concrete type, `Dim count = Some(42&)` can yield zero and a false **HasValue**. On BETA 1063 the same problem occurs with **As Any** and even with explicit type arguments on the factory alone.
+
+Write `Dim count As Maybe(Of Long) = Some(Of Long)(42&)`. For **Result**, declare both type arguments on the variable. An unrelated declaration of the same concrete type elsewhere in the project can mask the failure.
+
 ### Maybe(Of T)
 
 **Some(Of T)** wraps a value. **None(Of T)()** creates an empty **Maybe**. A variable set to **Nothing** has no object on which to call **HasValue** or **TryGet**.
