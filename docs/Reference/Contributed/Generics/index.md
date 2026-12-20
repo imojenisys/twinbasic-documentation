@@ -11,21 +11,81 @@ permalink: /tB/Packages/Contributed/Generics/
 # Generics Package
 {: .no_toc }
 
-**Author:** mansellan. **Version:** 1.0.0.0
+**Author:** mansellan. **TWINSERV version:** 1.0.0.0. See also the [1.1 preview](#version-11-preview).
 
 The **Generics** contributed package provides seven tuple classes, **TupleOf1** to **TupleOf7**. A tuple is a read-only object that holds one to seven values, called its items, each of a type given when the tuple is declared.
 
-A tuple lets a function return several values at once, without a user-defined type declared for the purpose or **ByRef** parameters for the results. Each class is a [generic class](../../../../Features/Language/Generics): **TupleOf2(Of Long, String)** holds a **Long** and a **String**, and its **Item1** and **Item2** properties return them with those types. The classes follow .NET's **System.Tuple** classes, and their source comments are taken from .NET's, under the MIT licence. This section documents version 1.0.0.0, published under the MIT licence.
+A tuple lets a function return several values at once, without a user-defined type declared for the purpose or **ByRef** parameters for the results. Each class is a [generic class](../../../../Features/Language/Generics): **TupleOf2(Of Long, String)** holds a **Long** and a **String**, and its **Item1** and **Item2** properties return them with those types. The classes follow .NET's **System.Tuple** classes, and their source comments are taken from .NET's, under the MIT licence. The package uses the MIT licence.
 
 <!-- test: compile PspCallbackA_DelegateHasNoReturnType, compile PspCallbackW_DelegateHasNoReturnType, compile PspCallback_DelegateHasNoReturnType, compile EnumerateMetafileProc_DelegateHasNoReturnType, compile InspectHSTRINGCallback_DelegateHasNoReturnType, compile InspectHSTRINGCallback2_DelegateHasNoReturnType -->
 > [!NOTE] 1.0.0.0, BETA 1063
-> The package does not compile, so a project that references it does not build. It embeds the **WinDevLib** package, version 8.9.518.0, through **WinDevLibImpl**, and six of WinDevLib's [**Delegate**](../../../Core/Delegate) declarations are a **Function** with no **As** clause. twinBASIC reports each with TB0003, *Datatype has not been explicitly declared so will default to Variant*, and WinDevLib's own settings make TB0003 an error.
+> Version 1.0.0.0 fails to build on BETA 1063. It embeds the **WinDevLib** package, version 8.9.518.0, through **WinDevLibImpl**, and six of WinDevLib's [**Delegate**](../../../Core/Delegate) declarations are a **Function** with no **As** clause. twinBASIC reports each with TB0003, *Datatype has not been explicitly declared so will default to Variant*, and WinDevLib's own settings make TB0003 an error.
 
 ```tb check_build check_run
 Dim t As TupleOf3(Of String, Long, Date) = New TupleOf3(Of String, Long, Date)("Ada", 36, #12/10/1815#)
 Debug.Print t.Item1        ' Ada
 Debug.Print t.Item2        ' 36
 Debug.Print Year(t.Item3)  ' 1815
+```
+
+## Version 1.1 preview
+
+The [1.1.0.0 source](https://github.com/imojenisys/twin-generics/tree/dc5d6306bc09c57413ae42692e75f05828065036) keeps the **Generics** package ID and removes the example module and the embedded **WinDevLibImpl** and **WinDevLib** packages. The examples in this section require a local build of 1.1.0.0. The TWINSERV release 1.0.0.0 only provides the tuple classes.
+
+Use **Maybe** when a value may be absent. Use **Result** when the caller also needs to know why an operation failed. Both are read-only classes. Supply the type arguments explicitly, including the type of the branch you are not returning.
+
+### Maybe(Of T)
+
+**Some(Of T)** wraps a value. **None(Of T)()** creates an empty **Maybe**. A variable set to **Nothing** has no object on which to call **HasValue** or **TryGet**.
+
+```tb
+Dim count As Maybe(Of Long) = Some(Of Long)(0)
+Dim missing As Maybe(Of Long) = None(Of Long)()
+Dim n As Long = 7
+Debug.Print count.HasValue       ' True
+Debug.Print missing.TryGet(n)    ' False
+Debug.Print n                    ' 7
+Debug.Print count.TryGet(n)      ' True
+Debug.Print n                    ' 0
+```
+
+**HasValue** is true even when the stored value is zero, **False** or an empty string. **TryGet** returns **True** and copies a present value to its **ByRef** argument. On **False** the argument keeps its previous value.
+
+### Result(Of T, E)
+
+**Success(Of T, E)** takes a value of type *T*. **Failure(Of T, E)** takes an error of type *E*. **IsSuccess** tells which branch is present.
+
+```tb
+Dim valid As Result(Of Long, String) = Success(Of Long, String)(443)
+Dim invalid As Result(Of Long, String) = Failure(Of Long, String)("Invalid port")
+Dim port As Long
+Dim message As String
+If valid.TryGetValue(port) Then Debug.Print port             ' 443
+If invalid.TryGetError(message) Then Debug.Print message     ' Invalid port
+```
+
+**TryGetValue** and **TryGetError** return **False** and leave the destination unchanged when the requested branch is absent. Declare the destination with the exact type of that branch.
+
+### Direct access
+
+Read **Value** or **ErrorValue** directly when you already know which branch is present. Requesting an absent value raises a run-time error.
+
+| Property | Condition | Package constant | Error number |
+|:---------|:----------|:-----------------|:-------------|
+| **Maybe.Value** | Empty | **MissingValue** | `vbObjectError + 1001` |
+| **Result.Value** | Failure | **FailedResult** | `vbObjectError + 1002` |
+| **Result.ErrorValue** | Success | **SuccessfulResult** | `vbObjectError + 1003` |
+
+The tested types for **Maybe** and **Result** are **Boolean**, **Byte**, **Integer**, **Long**, **Single**, **Double**, **Currency**, **Date** and **String**. Object references, nested primitives, arrays and user-defined types are outside the preview's tested scope.
+
+### Four-item tuples
+
+Version 1.1 restores the fourth type parameter of **TupleOf4**. All four items are available through read-only properties.
+
+```tb
+Dim bounds As TupleOf4(Of Long, Long, Long, Long) = New TupleOf4(Of Long, Long, Long, Long)(10, 20, 650, 500)
+Debug.Print bounds.Item3 - bounds.Item1  ' 640
+Debug.Print bounds.Item4 - bounds.Item2  ' 480
 ```
 
 ## Syntax
@@ -56,7 +116,7 @@ Debug.Print Year(t.Item3)  ' 1815
 | **TupleOf1** | *T1* | **Item1** |
 | **TupleOf2** | *T1*, *T2* | **Item1**, **Item2** |
 | **TupleOf3** | *T1* to *T3* | **Item1** to **Item3** |
-| **TupleOf4** | cannot be used; see [TupleOf4](#tupleof4) | |
+| **TupleOf4** | *T1* to *T4* in 1.1 | **Item1** to **Item4** in 1.1. See [the 1.0 limitation](#tupleof4). |
 | **TupleOf5** | *T1* to *T5* | **Item1** to **Item5** |
 | **TupleOf6** | *T1* to *T6* | **Item1** to **Item6** |
 | **TupleOf7** | *T1* to *T7* | **Item1** to **Item7** |
@@ -159,7 +219,7 @@ Three kinds of type cannot be used:
 
 <!-- test: compile TupleOf4FourTypeArguments -->
 > [!NOTE] 1.0.0.0
-> **TupleOf4** cannot be used. The package declares it with three type parameters, `TupleOf4(Of T1, T2, T3)`, but its fourth item uses a fourth, *T4*, which is not declared. With four type arguments, a declaration fails with TB5124, *Too many generic specifiers*. With three, the package's source fails with TB5079, *Unrecognized datatype symbol 'T4'*. A project that does not use **TupleOf4** is not affected. For four values, use **TupleOf5** and leave its last item unused.
+> In version 1.0.0.0, **TupleOf4** cannot be used. The package declares it with three type parameters, `TupleOf4(Of T1, T2, T3)`, but its fourth item uses a fourth, *T4*, which is not declared. With four type arguments, a declaration fails with TB5124, *Too many generic specifiers*. With three, the package's source fails with TB5079, *Unrecognized datatype symbol 'T4'*. A project that does not use **TupleOf4** is not affected. For four values, use **TupleOf5** and leave its last item unused.
 
 ## See Also
 
