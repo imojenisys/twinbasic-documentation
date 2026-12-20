@@ -113,6 +113,14 @@ numeric or date keys use a single chain by default, so lookup is linear.
 A custom rule can supply a faster compatible hash. Removal and renaming
 rebuild the index in linear time. Snapshots use linear time and space.
 
+### How Hash and Equal work together
+
+A dictionary uses the Long returned by **Hash** to narrow the search to one group of entries, called a bucket. Entries in the same bucket can have different hashes. If two keys have the same full hash, **Equal** decides whether they represent the same entry. For example, the preview's binary string hash returns 2112 for both `"Aa"` and `"BB"`. Both can be stored because they compare unequal.
+
+**Equal keys must always return the same hash.** Otherwise a lookup may skip the entry before it calls **Equal**. For fixed-width part numbers, a rule that ignores trailing spaces should apply **RTrim$** to both strings before binary comparison and to the key before hashing. Use the same helper for both operations. Leave **CompareMode** unset when supplying a custom rule.
+
+Use the built-in rule unless you need different equality or have measured a lookup problem. Choose a hash that spreads real keys across buckets. Using only the length of a fixed-width code puts all those codes in one bucket. Avoid changing fields used by a key rule while that key is stored.
+
 ## Version 1.2 list preview
 
 **List(Of T)** requires a local build of Generics 1.2.0.0.
