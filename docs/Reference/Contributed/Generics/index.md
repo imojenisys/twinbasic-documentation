@@ -101,6 +101,31 @@ For Each captures the values when the loop starts. Changes to the original
 collection do not change that loop. Object snapshots retain references
 until released. Use a named array when iterating an object snapshot.
 
+### Object references in the 1.7 preview
+
+Declare the receiving type explicitly. Use the constructors when a type argument
+is a class or interface from your project. Imported generic factories can
+produce TB5079 for these types on Betas 1046 and 1063.
+
+```tb
+Dim person As Customer, found As Customer
+Set person = New Customer
+Dim saved As Maybe(Of Customer) = New Maybe(Of Customer)(True, person)
+Dim absent As Maybe(Of Customer) = New Maybe(Of Customer)(False, Nothing)
+Dim cleared As Maybe(Of Customer) = New Maybe(Of Customer)(True, Nothing)
+Dim reply As Result(Of Customer, String) = New Result(Of Customer, String)(True, person, "")
+If saved.TryGet(found) Then Debug.Print found Is person
+If Not absent.TryGet(found) Then Debug.Print found Is person
+If cleared.TryGet(found) Then Debug.Print found Is Nothing
+Set found = reply.Value
+```
+
+Here Customer is a class in your project. The three checks print True.
+An absent Maybe leaves found untouched. A present Nothing clears it.
+Result retains only the selected side. Use Set to read an object property
+and pass the destination directly to TryGetValue or TryGetError.
+Tuples retain references in the same way. No object is cloned.
+
 ## Version 1.6 sorted dictionary preview
 
 SortedDictionary(Of K, V) requires a local build of Generics 1.6.0.0.
@@ -629,7 +654,7 @@ Read **Value** or **ErrorValue** directly when you already know which branch is 
 | **Result.Value** | Failure | **FailedResult** | `vbObjectError + 1002` |
 | **Result.ErrorValue** | Success | **SuccessfulResult** | `vbObjectError + 1003` |
 
-The tested types for **Maybe** and **Result** are **Boolean**, **Byte**, **Integer**, **Long**, **Single**, **Double**, **Currency**, **Date** and **String**. Object references, nested primitives, arrays and user-defined types are outside the preview's tested scope.
+The tested types for **Maybe** and **Result** are **Boolean**, **Byte**, **Integer**, **Long**, **Single**, **Double**, **Currency**, **Date** and **String**. Object references require the [1.7 constructor examples](#object-references-in-the-17-preview). Nested primitives, arrays and user-defined types remain outside the tested scope.
 
 ### Four-item tuples
 
